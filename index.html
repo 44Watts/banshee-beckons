@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Banshee Beckons</title>
+  <style>
+    :root{
+      /* Brand palette from user */
+      --deep-purple:#1F0336;
+      --light-blue:#91D3E3;
+      --teal-blue:#2BA1C4;
+      --royal-purple:#7700D6;
+      --magenta:#B52883;
+      --deep-teal:#15424E;
+
+      --bg: var(--deep-purple);
+      --ink:#EAF6FE;
+      --panel: #140b26;
+      --panel-2: #0e0920;
+      --ring: var(--deep-teal);
+    }
+
+    html,body{height:100%;}
+    body{
+      margin:0;
+      background:
+        radial-gradient(1200px 900px at 70% -10%, #2c0f56 0%, var(--bg) 55%) fixed;
+      color:var(--ink);
+      font: 500 16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      display:grid; place-items:center; padding:16px; user-select:none;
+    }
+
+    .wrap{width:min(100%, 980px);}    
+
+    header{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px;}
+    header h1{margin:0; letter-spacing:1px; font-weight:800; font-size:clamp(22px, 4vw, 32px);}
+    header h1 .b{background:linear-gradient(90deg, var(--light-blue), var(--royal-purple)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+    header h1 .p{background:linear-gradient(90deg, var(--royal-purple), var(--magenta)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+
+    .hud{display:flex; flex-wrap:wrap; gap:10px 12px; align-items:center;}
+    .chip{background:linear-gradient(180deg, #0f1a2d, #0a1322); border:1px solid #162646; color:#cfe6ff; padding:8px 12px; border-radius:999px; display:flex; align-items:center; gap:8px;}
+    .chip strong{font-weight:800;}
+    .btn{cursor:pointer; padding:10px 14px; border-radius:999px; border:0; font-weight:800; letter-spacing:.3px; color:#02101d; background:linear-gradient(180deg, #bcecff, var(--light-blue)); box-shadow:0 6px 20px rgba(145,211,227,.35);} 
+    .btn:disabled{opacity:.6; cursor:not-allowed;}
+    .toggle{display:inline-flex; align-items:center; gap:8px;}
+    .toggle input{accent-color:var(--royal-purple);}   
+
+    /* BOARD (only buttons) */
+    .board{ 
+      width:min(92vw, 520px); aspect-ratio:1/1; margin:6px auto 6px;
+      display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:clamp(10px, 2.6vw, 18px);
+      padding:clamp(10px, 2.6vw, 18px);
+      border-radius:24px; background:linear-gradient(180deg, var(--panel), var(--panel-2));
+      border:1px solid var(--ring); box-shadow:0 30px 80px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.02);
+      position:relative;
+    }
+    .pad{ position:relative; border-radius:20px; background: radial-gradient(120% 160% at 30% 20%, #0f1a2c, #0a101a 60%);
+          border:1px solid #15233f; display:grid; place-items:center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.03), 0 10px 26px rgba(0,0,0,.35);
+          transition: transform .12s ease, box-shadow .12s ease, background .12s ease; cursor:pointer; touch-action:manipulation; }
+    .pad:active{ transform:translateY(1px); }
+    .pad.disabled{ pointer-events:none; }
+
+    /* NEON RING BUTTONS */
+    .speaker{ --size: clamp(120px, 28vw, 230px); width:var(--size); height:var(--size); border-radius:50%; position:relative; display:grid; place-items:center; filter: drop-shadow(0 10px 20px rgba(0,0,0,.55)); background: radial-gradient(40% 40% at 50% 50%, #0c1627, #0b1422 70%); }
+    .ring{ position:absolute; inset:12px; border-radius:50%;
+           background: radial-gradient(closest-side, transparent 62%, var(--c1) 66% 69%, transparent 73%);
+           transition: transform .12s ease, box-shadow .12s ease, background .12s ease; }
+    .speaker::before{ content:""; position:absolute; inset:-8px; border-radius:50%;
+           background: radial-gradient(closest-side, var(--halo) 0%, transparent 70%);
+           filter: blur(4px); opacity:.6; transition:opacity .12s ease; }
+
+    /* Active glow */
+    .pad.active .ring{ box-shadow: 0 0 28px var(--c1), inset 0 0 60px var(--c2); }
+    .pad.active .speaker::before{ opacity:1; }
+
+    /* Color themes per pad (blue, teal, purple, magenta) */
+    .pad[data-pad="0"]{ --c1: var(--light-blue);  --c2:#e8f9ff; --halo:#203a4a; }
+    .pad[data-pad="1"]{ --c1: var(--teal-blue);  --c2:#c8f7ff; --halo:#15424E; }
+    .pad[data-pad="2"]{ --c1: var(--royal-purple);--c2:#ebdeff; --halo:#330a66; }
+    .pad[data-pad="3"]{ --c1: var(--magenta);    --c2:#ffd5ee; --halo:#4a0a33; }
+
+    footer{opacity:.85; margin-top:8px; font-size:13px; text-align:center;}
+    kbd{background:#0f1a2d;border:1px solid #20365f;border-bottom-color:#162746;padding:1px 6px;border-radius:6px;font-size:12px;}
+
+    @media (max-width: 480px), (max-height: 700px){
+      header h1{font-size:20px;}
+      .chip{padding:6px 10px; font-size:13px;}
+      .btn{padding:8px 12px;}
+      .wrap{padding-bottom:8px;}
+      .board{width:min(92vw, 460px);} 
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1><span class="b">Banshee</span> <span class="p">Beckons</span></h1>
+      <div class="hud">
+        <div class="chip" id="levelChip">Level: <strong id="level">0</strong></div>
+        <div class="chip">Best: <strong id="best">0</strong></div>
+        <button class="btn" id="startBtn">Start</button>
+        <label class="toggle chip"><input type="checkbox" id="strictToggle" /> Strict</label>
+        <label class="toggle chip"><input type="checkbox" id="muteToggle" /> Mute</label>
+      </div>
+    </header>
+
+    <!-- Only the buttons below the title -->
+    <main class="board" id="board" aria-label="Banshee Beckons board">
+      <button class="pad" data-pad="0" aria-label="Top-left button">
+        <div class="speaker" aria-hidden="true"><div class="ring"></div></div>
+      </button>
+      <button class="pad" data-pad="1" aria-label="Top-right button">
+        <div class="speaker" aria-hidden="true"><div class="ring"></div></div>
+      </button>
+      <button class="pad" data-pad="2" aria-label="Bottom-left button">
+        <div class="speaker" aria-hidden="true"><div class="ring"></div></div>
+      </button>
+      <button class="pad" data-pad="3" aria-label="Bottom-right button">
+        <div class="speaker" aria-hidden="true"><div class="ring"></div></div>
+      </button>
+    </main>
+
+    <footer>
+      <div>Tap the neon buttons to repeat the pattern. Keyboard: <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd>. Strict restarts on a mistake.</div>
+    </footer>
+  </div>
+
+<script>
+(function(){
+  // ====== Core State ======
+  const pads = Array.from(document.querySelectorAll('.pad'));
+  const startBtn = document.getElementById('startBtn');
+  const levelEl = document.getElementById('level');
+  const bestEl  = document.getElementById('best');
+  const strictToggle = document.getElementById('strictToggle');
+  const muteToggle   = document.getElementById('muteToggle');
+
+  let sequence = []; let userIndex = 0; let playing = false; let started = false; let level = 0;
+  let best = Number(localStorage.getItem('banshee_best')||0); bestEl.textContent = best;
+
+  const BASE_ON = 600, BASE_OFF = 300, MIN_ON = 300, MIN_OFF=160;
+
+  // ====== Audio (WebAudio) ======
+  let audioCtx = null, masterGain, delay, delayGain; let muted = false;
+  function initAudio(){
+    if (audioCtx) return;
+    audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    masterGain = audioCtx.createGain(); masterGain.gain.value = 0.9;
+    delay = audioCtx.createDelay(0.6); delay.delayTime.value = 0.18;
+    delayGain = audioCtx.createGain(); delayGain.gain.value = 0.25;
+    masterGain.connect(audioCtx.destination); masterGain.connect(delay);
+    delay.connect(delayGain); delayGain.connect(masterGain);
+  }
+  const FREQUENCIES = [392, 466.16, 523.25, 622.25]; // G4, Bb4, C5, D#5
+  function playPadTone(index, duration=500){
+    if (!audioCtx || muted) return;
+    const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = 'triangle'; const startFreq = FREQUENCIES[index] + 36;
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(FREQUENCIES[index], now + Math.min(0.22, duration/1000));
+    gain.gain.setValueAtTime(0.0001, now); gain.gain.exponentialRampToValueAtTime(0.6, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration/1000);
+    osc.connect(gain); gain.connect(masterGain); osc.start(now); osc.stop(now + duration/1000 + 0.02);
+  }
+
+  // ====== Helpers ======
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const randInt = (n) => Math.floor(Math.random()*n);
+  function setPadsDisabled(flag){ pads.forEach(p=> p.classList.toggle('disabled', !!flag)); }
+  async function flashError(){ pads.forEach(p=> p.classList.add('flash-error')); await sleep(350); pads.forEach(p=> p.classList.remove('flash-error')); }
+  function currentSpeeds(){ const factor = Math.max(0, 1 - level*0.035); return {on: Math.max(MIN_ON, Math.floor(BASE_ON*factor)), off: Math.max(MIN_OFF, Math.floor(BASE_OFF*factor))}; }
+  async function lightPad(index, on=400){ const el = pads[index]; el.classList.add('active'); playPadTone(index, on); await sleep(on); el.classList.remove('active'); }
+  async function playSequence(){ playing = true; setPadsDisabled(true); const {on, off} = currentSpeeds(); for (let i=0;i<sequence.length;i++){ await lightPad(sequence[i], on); await sleep(off);} playing = false; setPadsDisabled(false); }
+  function updateLevel(n){ level = n; levelEl.textContent = String(level); }
+  function updateBest(){ if (level>best){ best = level; localStorage.setItem('banshee_best', best); bestEl.textContent = best; } }
+  async function nextRound(){ sequence.push(randInt(4)); updateLevel(level+1); userIndex = 0; await sleep(600); await playSequence(); }
+  async function startGame(){ initAudio(); await audioCtx.resume?.(); started = true; sequence = []; updateLevel(0); startBtn.disabled = true; await nextRound(); }
+
+  async function handleUserPress(index){
+    if (!started || playing) return;
+    lightPad(index, 220);
+    if (index === sequence[userIndex]){ userIndex++; if (userIndex >= sequence.length){ updateBest(); await nextRound(); } }
+    else{ await flashError(); if (strictToggle.checked){ started = false; startBtn.disabled = false; updateLevel(0);} else { userIndex = 0; await playSequence(); } }
+  }
+
+  pads.forEach(p => p.addEventListener('pointerdown', e=>{ e.preventDefault(); handleUserPress(Number(p.dataset.pad)); }));
+  window.addEventListener('keydown', (e)=>{ const map = { '1':0, '2':1, '3':2, '4':3 }; if (e.key in map){ handleUserPress(map[e.key]); } });
+  startBtn.addEventListener('click', ()=>{ if (!started) startGame(); });
+  muteToggle.addEventListener('change', ()=>{ muted = muteToggle.checked; });
+})();</script>
+</body>
+</html>
